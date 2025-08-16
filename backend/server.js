@@ -12,6 +12,11 @@ app.use(express.json());
 app.use("/api/events", eventRoutes);
 app.use("/api/auth", authRoutes);
 
+
+sequelize.sync({ force: false }).then(() => {
+    console.log("Database synced");
+});
+
 // Kết nối DB & khởi động server
 sequelize.authenticate()
     .then(() => console.log("✅ Kết nối MySQL thành công"))

@@ -1,17 +1,18 @@
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
+import bcrypt from "bcrypt";
 
 export const login = async (req, res) => {
     const { username, password } = req.body;
 
     try {
         const user = await User.findOne({ where: { username } });
-
         if (!user) {
             return res.status(400).json({ message: "Sai tên đăng nhập hoặc mật khẩu" });
         }
 
-        if (password !== user.password) {
+        const isPasswordValid = await bcrypt.compare(password, user.password);
+        if (!isPasswordValid) {
             return res.status(400).json({ message: "Sai tên đăng nhập hoặc mật khẩu" });
         }
 
@@ -23,35 +24,37 @@ export const login = async (req, res) => {
 
         res.json({ token, role: user.role, username: user.username });
     } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: "Lỗi server" });
+        console.error("Error in login:", err);
+        res.status(500).json({ message: "Lỗi server", error: err.message });
     }
 };
 
 export const register = async (req, res) => {
     const { username, password, role } = req.body;
 
-    if (!username || !password) {
-        return res.status(400).json({ message: "Vui lòng nhập đầy đủ thông tin" });
-    }
-
     try {
-        // Kiểm tra username đã tồn tại chưa
-        const existingUser = await User.findOne({ where: { username } });
-        if (existingUser) {
-            return res.status(400).json({ message: "Tên đăng nhập đã tồn tại" });
+        if (!username || !password || !role) {
+            return res.status(400).json({ message: "Thiếu các trường bắt buộc: username, password, role" });
+        }
+        if (username.length > 50) {
+            return res.status(400).json({ message: "Username không được dài quá 50 ký tự" });
+        }
+        if (!["admin", "user"].includes(role)) {
+            return res.status(400).json({ message: "Role phải là 'admin' hoặc 'user'" });
         }
 
-        // Tạo user mới (mặc định role là 'user' nếu không truyền)
-        const newUser = await User.create({
-            username,
-            password, // chưa hash để phù hợp với login hiện tại
-            role: role || "user"
-        });
+        const existingUser = await User.findOne({ where: { username } });
+        if (existingUser) {
+            return res.status(400).json({ message: "Username đã tồn tại" });
+        }
 
-        res.json({ message: "Đăng ký thành công", user: newUser });
+        const hashedPassword = await bcrypt.hash(password, 10);
+        const newUser = await User.create({ username, password: hashedPassword, role });
+        const { password: _, ...userWithoutPassword } = newUser.get({ plain: true });
+
+        res.status(201).json(userWithoutPassword);
     } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: "Lỗi server" });
+        console.error("Error in register:", err);
+        res.status(500).json({ message: "Lỗi server", error: err.message });
     }
 };
