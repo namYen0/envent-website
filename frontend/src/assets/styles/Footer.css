@@ -1,0 +1,134 @@
+.footer {
+    background: linear-gradient(135deg, #1a1a1a, #2c3e50);
+    color: #fff;
+    padding: 2rem 0;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.footer-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+}
+
+.footer-logo-container {
+    flex: 1;
+    min-width: 150px;
+}
+
+.footer-logo {
+    width: 80px;
+    height: auto;
+    transition: transform 0.3s ease;
+    animation: float 4s ease-in-out infinite;
+}
+
+.footer-link3D {
+    display: inline-block;
+    perspective: 1000px;
+}
+
+.footer-link3D:hover .footer-logo {
+    transform: rotateY(360deg) scale(1.1);
+}
+
+@keyframes float {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+.footer-content {
+    flex: 2;
+    text-align: center;
+    min-width: 200px;
+}
+
+.copyright-text {
+    font-size: 1rem;
+    margin: 0;
+    animation: fadeIn 1.5s ease-in;
+}
+
+.footer-nav {
+    flex: 1;
+    min-width: 150px;
+}
+
+.footer-nav-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 1.5rem;
+}
+
+.footer-nav-item {
+    position: relative;
+}
+
+.footer-nav-link {
+    color: #fff;
+    text-decoration: none;
+    font-size: 1rem;
+    transition: color 0.3s ease, transform 0.3s ease;
+    position: relative;
+    padding-bottom: 5px;
+}
+
+.footer-nav-link::after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 2px;
+    bottom: 0;
+    left: 0;
+    background-color: #00ff88;
+    transition: width 0.3s ease;
+}
+
+.footer-nav-link:hover::after {
+    width: 100%;
+}
+
+.footer-nav-link:hover {
+    color: #00ff88;
+    transform: translateY(-3px);
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 767px) {
+    .footer {
+        display: none;
+    }
+}
+
+@media (min-width: 768px) {
+    .footer {
+        display: block;
+    }
+}
