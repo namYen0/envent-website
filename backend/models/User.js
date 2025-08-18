@@ -1,14 +1,23 @@
-import { DataTypes } from "sequelize";
+import { Sequelize } from "sequelize";
 import sequelize from "../config/db.js";
 
 const User = sequelize.define("User", {
-    id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
-    username: { type: DataTypes.STRING(50), allowNull: false },
-    password: { type: DataTypes.STRING(255), allowNull: false },
-    role: { type: DataTypes.ENUM('admin', 'user'), allowNull: false }
+    username: {
+        type: Sequelize.STRING,
+        allowNull: false,
+        unique: true,
+    },
+    password: {
+        type: Sequelize.STRING,
+        allowNull: false,
+    },
+    role: {
+        type: Sequelize.STRING,
+        allowNull: false,
+        defaultValue: "user",
+    },
 }, {
-    tableName: "users",
-    timestamps: false
+    timestamps: true,
 });
 
 export default User;

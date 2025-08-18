@@ -1,43 +1,23 @@
-import { DataTypes } from "sequelize";
+import { Sequelize } from "sequelize";
 import sequelize from "../config/db.js";
 
 const Event = sequelize.define("Event", {
-    id: {
-        type: DataTypes.INTEGER,
-        primaryKey: true,
-        autoIncrement: true
-    },
     title: {
-        type: DataTypes.STRING,
-        allowNull: false
+        type: Sequelize.STRING,
+        allowNull: false,
     },
-    description: {
-        type: DataTypes.TEXT,
-        allowNull: true
-    },
+    description: Sequelize.STRING,
     location: {
-        type: DataTypes.STRING,
-        allowNull: false
+        type: Sequelize.STRING,
+        allowNull: false,
     },
     date: {
-        type: DataTypes.DATE,
-        allowNull: false
+        type: Sequelize.DATE,
+        allowNull: false,
     },
-    max_participants: {
-        type: DataTypes.INTEGER,
-        allowNull: true
-    },
-    created_by: {
-        type: DataTypes.INTEGER,
-        allowNull: true
-    },
-    created_at: {
-        type: DataTypes.DATE,
-        allowNull: true
-    }
+    max_participants: Sequelize.INTEGER,
 }, {
-    tableName: "events", // tên bảng trong DB
-    timestamps: false    // không tự động thêm createdAt, updatedAt
+    timestamps: true,
 });
 
 export default Event;

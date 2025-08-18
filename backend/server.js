@@ -12,8 +12,7 @@ app.use(express.json());
 app.use("/api/events", eventRoutes);
 app.use("/api/auth", authRoutes);
 
-
-sequelize.sync({ force: false }).then(() => {
+sequelize.sync({ force: false, alter: true }).then(() => { // Thêm alter: true
     console.log("Database synced");
 });
 
