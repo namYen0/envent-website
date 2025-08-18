@@ -7,16 +7,17 @@ import EventList from "./EventList.jsx";
 import EventForm from "./EventForm.jsx";
 
 export default function Home() {
-    const [showUserList, setShowUserList] = useState(false); // Chỉ hiển thị danh sách
-    const [showUserForm, setShowUserForm] = useState(false); // Hiển thị form thêm/sửa
-    const [showEventList, setShowEventList] = useState(false); // Chỉ hiển thị danh sách
-    const [showEventForm, setShowEventForm] = useState(false); // Hiển thị form thêm/sửa
-    const [selectedUser, setSelectedUser] = useState(null); // Người dùng được chọn để sửa
-    const [selectedEvent, setSelectedEvent] = useState(null); // Sự kiện được chọn để sửa
+    const [showUserList, setShowUserList] = useState(false);
+    const [showUserForm, setShowUserForm] = useState(false);
+    const [showEventList, setShowEventList] = useState(false);
+    const [showEventForm, setShowEventForm] = useState(false);
+    const [selectedUser, setSelectedUser] = useState(null);
+    const [selectedEvent, setSelectedEvent] = useState(null);
     const [users, setUsers] = useState([]);
     const [events, setEvents] = useState([]);
     const [errorMessage, setErrorMessage] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [notification, setNotification] = useState(null);
 
     useEffect(() => {
         fetchData();
@@ -29,10 +30,13 @@ export default function Home() {
                 axios.get("http://localhost:5000/api/auth/users"),
                 axios.get("http://localhost:5000/api/events"),
             ]);
+            console.log("fetchData users:", usersRes.data);
+            console.log("fetchData events:", usersRes.data);
             setUsers(usersRes.data);
             setEvents(eventsRes.data);
             setErrorMessage(null);
         } catch (err) {
+            console.error("fetchData error:", err.response?.status, err.response?.data);
             setErrorMessage(err.response?.data?.message || "Lỗi khi tải dữ liệu!");
         } finally {
             setLoading(false);
@@ -67,8 +71,8 @@ export default function Home() {
                             <button
                                 className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors"
                                 onClick={() => {
-                                    setShowUserList(true); // Hiển thị danh sách
-                                    setShowUserForm(false); // Đóng form
+                                    setShowUserList(true);
+                                    setShowUserForm(false);
                                 }}
                             >
                                 Xem
@@ -86,8 +90,8 @@ export default function Home() {
                             <button
                                 className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors"
                                 onClick={() => {
-                                    setShowEventList(true); // Hiển thị danh sách
-                                    setShowEventForm(false); // Đóng form
+                                    setShowEventList(true);
+                                    setShowEventForm(false);
                                 }}
                             >
                                 Xem
@@ -100,10 +104,11 @@ export default function Home() {
                     <UserList
                         users={users}
                         setUsers={setUsers}
+                        showUserList={showUserList}
                         setShowUserList={setShowUserList}
                         setShowUserForm={setShowUserForm}
                         setSelectedUser={setSelectedUser}
-                        setIsUserListActive={setShowUserList} // Truyền hàm để kích hoạt lại danh sách
+                        setIsUserListActive={setShowUserList}
                         setErrorMessage={setErrorMessage}
                         fetchData={fetchData}
                     />
@@ -112,12 +117,17 @@ export default function Home() {
                     <EventList
                         events={events}
                         setEvents={setEvents}
+                        showEventList={showEventList}
                         setShowEventList={setShowEventList}
+                        showEventForm={showEventForm}
                         setShowEventForm={setShowEventForm}
+                        selectedEvent={selectedEvent} // Thêm prop
                         setSelectedEvent={setSelectedEvent}
-                        setIsEventListActive={setShowEventList} // Truyền hàm để kích hoạt lại danh sách
+                        setIsEventListActive={setShowEventList}
                         setErrorMessage={setErrorMessage}
                         fetchData={fetchData}
+                        notification={notification}
+                        setNotification={setNotification}
                     />
                 )}
                 {showUserForm && (
@@ -131,7 +141,7 @@ export default function Home() {
                         errorMessage={errorMessage}
                         setErrorMessage={setErrorMessage}
                         fetchData={fetchData}
-                        setShowUserList={setShowUserList} // Truyền để khôi phục danh sách User
+                        setShowUserList={setShowUserList}
                     />
                 )}
                 {showEventForm && (
@@ -142,10 +152,10 @@ export default function Home() {
                         setEvents={setEvents}
                         selectedEvent={selectedEvent}
                         setSelectedEvent={setSelectedEvent}
-                        errorMessage={errorMessage}
                         setErrorMessage={setErrorMessage}
                         fetchData={fetchData}
-                        setShowEventList={setShowEventList} // Truyền để khôi phục danh sách Event
+                        setShowEventList={setShowEventList}
+                        setNotification={setNotification}
                     />
                 )}
             </div>
