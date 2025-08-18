@@ -2,16 +2,18 @@ import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import axios from "axios";
 
-const UserForm = ({ show, setShow, users, setUsers, selectedUser, setSelectedUser, errorMessage, setErrorMessage, fetchData, setShowUserList }) => {
+const UserForm = ({ show, setShow, users, setUsers, selectedUser, setSelectedUser, setErrorMessage, fetchData, setShowUserList, setNotification }) => {
     const [editingUser, setEditingUser] = React.useState(null);
     const [addingUser, setAddingUser] = React.useState(false);
+    const [loading, setLoading] = React.useState(false);
+    const [localError, setLocalError] = React.useState(null);
 
     React.useEffect(() => {
         if (selectedUser) {
-            setEditingUser(selectedUser); // Set to edit mode with selected data
+            setEditingUser(selectedUser);
             setAddingUser(false);
         } else if (show) {
-            setAddingUser(true); // Add mode
+            setAddingUser(true);
             setEditingUser(null);
         }
     }, [show, selectedUser]);
@@ -23,9 +25,12 @@ const UserForm = ({ show, setShow, users, setUsers, selectedUser, setSelectedUse
             (user) => user.username.toLowerCase() === username.toLowerCase() && user.id !== (editingUser?.id || -1)
         );
         if (isDuplicate) {
-            setErrorMessage("Username đã tồn tại! Vui lòng chọn username khác.");
+            setLocalError("Username đã tồn tại! Vui lòng chọn username khác.");
             return;
         }
+
+        setLoading(true);
+        setLocalError(null);
 
         try {
             const updatedUser = {
@@ -33,36 +38,53 @@ const UserForm = ({ show, setShow, users, setUsers, selectedUser, setSelectedUse
                 password: e.target.password.value || undefined,
                 role: e.target.role.value,
             };
+
+            let response;
             if (editingUser) {
-                await axios.put(`http://localhost:5000/api/auth/users/${editingUser.id}`, updatedUser);
-                setUsers(users.map((user) => (user.id === editingUser.id ? { ...user, ...updatedUser } : user)));
+                response = await axios.put(`http://localhost:5000/api/auth/users/${editingUser.id}`, updatedUser);
+                console.log("PUT response:", response.status, response.data);
+                if (response.status === 200 || response.status === 201) {
+                    setUsers(users.map((user) => (user.id === editingUser.id ? { ...user, ...updatedUser } : user)));
+                    setNotification(`Sửa thành công "${username}"!`);
+                } else {
+                    throw new Error(`Mã trạng thái không mong đợi: ${response.status}`);
+                }
             } else {
-                const response = await axios.post("http://localhost:5000/api/auth/register", updatedUser);
-                setUsers([...users, response.data]);
+                response = await axios.post("http://localhost:5000/api/auth/register", updatedUser);
+                console.log("POST response:", response.status, response.data);
+                if (response.status === 200 || response.status === 201) {
+                    setUsers([...users, response.data]);
+                    setNotification(`Thêm thành công "${username}"!`);
+                } else {
+                    throw new Error(`Mã trạng thái không mong đợi: ${response.status}`);
+                }
             }
-            setErrorMessage(null);
+
             setShow(false);
-            setSelectedUser(null); // Clear selected after save
-            setShowUserList(true); // Hiển thị lại danh sách User
-            fetchData();
+            setSelectedUser(null);
+            setShowUserList(true);
+            setTimeout(() => setNotification(null), 3000);
+            try {
+                await fetchData();
+            } catch (err) {
+                console.error("fetchData error after save:", err.response?.status, err.response?.data);
+                setErrorMessage(err.response?.data?.message || "Lỗi khi làm mới danh sách người dùng!");
+            }
         } catch (err) {
-            setErrorMessage(err.response?.data?.message || "Cập nhật/thêm người dùng thất bại!");
+            console.error("Lỗi API:", err.response?.status, err.response?.data, err.message);
+            setLocalError(err.response?.data?.message || "Cập nhật/thêm người dùng thất bại!");
+        } finally {
+            setLoading(false);
         }
     };
 
     const handleCancel = () => {
         setShow(false);
-        setSelectedUser(null); // Clear selected on cancel
+        setSelectedUser(null);
         setEditingUser(null);
         setAddingUser(false);
-        setShowUserList(true); // Hiển thị lại danh sách User khi hủy
-    };
-
-    const setNotification = (message) => {
-        setShowUserList(true); // Đảm bảo danh sách hiển thị trước khi set notification
-        setTimeout(() => {
-            setShowUserList(true); // Giữ danh sách hiển thị
-        }, 0); // Force re-render
+        setShowUserList(true);
+        setLocalError(null);
     };
 
     const modalVariants = {
@@ -94,7 +116,7 @@ const UserForm = ({ show, setShow, users, setUsers, selectedUser, setSelectedUse
                                 &times;
                             </button>
                         </div>
-                        {errorMessage && <p className="text-red-500 mb-4">{errorMessage}</p>}
+                        {localError && <p className="text-red-500 mb-4">{localError}</p>}
                         <form onSubmit={handleSaveUser} className="space-y-4">
                             <div>
                                 <label className="block text-gray-700">Username</label>
@@ -132,13 +154,15 @@ const UserForm = ({ show, setShow, users, setUsers, selectedUser, setSelectedUse
                                 <button
                                     type="submit"
                                     className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors"
+                                    disabled={loading}
                                 >
-                                    Lưu
+                                    {loading ? "Đang lưu..." : "Lưu"}
                                 </button>
                                 <button
                                     type="button"
                                     className="bg-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-400 transition-colors"
                                     onClick={handleCancel}
+                                    disabled={loading}
                                 >
                                     Hủy
                                 </button>
