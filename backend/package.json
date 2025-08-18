@@ -1,6 +1,7 @@
 {
   "name": "project_inevent",
   "version": "1.0.0",
+  "type": "module",
   "main": "server.js",
   "scripts": {
     "server": "node server.js"
