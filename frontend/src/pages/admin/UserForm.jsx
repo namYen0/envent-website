@@ -36,11 +36,9 @@ const UserForm = ({ show, setShow, users, setUsers, selectedUser, setSelectedUse
             if (editingUser) {
                 await axios.put(`http://localhost:5000/api/auth/users/${editingUser.id}`, updatedUser);
                 setUsers(users.map((user) => (user.id === editingUser.id ? { ...user, ...updatedUser } : user)));
-                setNotification("Sửa thành công!"); // Thông báo sửa thành công
             } else {
                 const response = await axios.post("http://localhost:5000/api/auth/register", updatedUser);
                 setUsers([...users, response.data]);
-                setNotification(`Thêm thành công "${username}"!`); // Thông báo thêm thành công
             }
             setErrorMessage(null);
             setShow(false);
@@ -65,7 +63,6 @@ const UserForm = ({ show, setShow, users, setUsers, selectedUser, setSelectedUse
         setTimeout(() => {
             setShowUserList(true); // Giữ danh sách hiển thị
         }, 0); // Force re-render
-        // Gửi thông báo lên UserList qua callback nếu cần, nhưng hiện tại dùng state trong Home
     };
 
     const modalVariants = {
@@ -82,7 +79,8 @@ const UserForm = ({ show, setShow, users, setUsers, selectedUser, setSelectedUse
                     initial="hidden"
                     animate="visible"
                     exit="exit"
-                    className="fixed inset-0 flex justify-center items-center bg-black bg-opacity-50 z-50"
+                    className="fixed inset-0 flex justify-center items-center bg-black bg-opacity-50"
+                    style={{ zIndex: 70 }}
                 >
                     <div className="bg-white w-full md:w-1/2 rounded-lg shadow-2xl p-6">
                         <div className="flex justify-between items-center mb-6">

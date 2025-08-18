@@ -38,11 +38,9 @@ const EventForm = ({ show, setShow, events, setEvents, selectedEvent, setSelecte
             if (editingEvent) {
                 await axios.put(`http://localhost:5000/api/events/${editingEvent.id}`, updatedEvent);
                 setEvents(events.map((event) => (event.id === editingEvent.id ? { ...event, ...updatedEvent } : event)));
-                setNotification("Sửa thành công!"); // Thông báo sửa thành công
             } else {
                 const response = await axios.post("http://localhost:5000/api/events", updatedEvent);
                 setEvents([...events, response.data]);
-                setNotification(`Thêm thành công "${title}"!`); // Thông báo thêm thành công
             }
             setErrorMessage(null);
             setShow(false);
@@ -67,7 +65,6 @@ const EventForm = ({ show, setShow, events, setEvents, selectedEvent, setSelecte
         setTimeout(() => {
             setShowEventList(true); // Giữ danh sách hiển thị
         }, 0); // Force re-render
-        // Gửi thông báo lên EventList qua callback nếu cần, nhưng hiện tại dùng state trong Home
     };
 
     const modalVariants = {
@@ -84,7 +81,8 @@ const EventForm = ({ show, setShow, events, setEvents, selectedEvent, setSelecte
                     initial="hidden"
                     animate="visible"
                     exit="exit"
-                    className="fixed inset-0 flex justify-center items-center bg-black bg-opacity-50 z-50"
+                    className="fixed inset-0 flex justify-center items-center bg-black bg-opacity-50"
+                    style={{ zIndex: 70 }}
                 >
                     <div className="bg-white w-full md:w-1/2 rounded-lg shadow-2xl p-6">
                         <div className="flex justify-between items-center mb-6">

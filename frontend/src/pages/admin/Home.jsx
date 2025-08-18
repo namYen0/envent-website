@@ -45,7 +45,7 @@ export default function Home() {
     };
 
     return (
-        <div className="container mx-auto px-4 py-8 pt-60">
+        <div className="container mx-auto px-4 py-8 pt-60 relative">
             <div className="bg-white bg-opacity-90 p-6 rounded-lg shadow-md">
                 <h1 className="text-2xl font-bold mb-6 text-center text-gray-800">
                     Bảng Điều Khiển Quản Trị
@@ -120,30 +120,34 @@ export default function Home() {
                         fetchData={fetchData}
                     />
                 )}
-                <UserForm
-                    show={showUserForm}
-                    setShow={setShowUserForm}
-                    users={users}
-                    setUsers={setUsers}
-                    selectedUser={selectedUser}
-                    setSelectedUser={setSelectedUser}
-                    errorMessage={errorMessage}
-                    setErrorMessage={setErrorMessage}
-                    fetchData={fetchData}
-                    setShowUserList={setShowUserList} // Truyền để khôi phục danh sách User
-                />
-                <EventForm
-                    show={showEventForm}
-                    setShow={setShowEventForm}
-                    events={events}
-                    setEvents={setEvents}
-                    selectedEvent={selectedEvent}
-                    setSelectedEvent={setSelectedEvent}
-                    errorMessage={errorMessage}
-                    setErrorMessage={setErrorMessage}
-                    fetchData={fetchData}
-                    setShowEventList={setShowEventList} // Truyền để khôi phục danh sách Event
-                />
+                {showUserForm && (
+                    <UserForm
+                        show={showUserForm}
+                        setShow={setShowUserForm}
+                        users={users}
+                        setUsers={setUsers}
+                        selectedUser={selectedUser}
+                        setSelectedUser={setSelectedUser}
+                        errorMessage={errorMessage}
+                        setErrorMessage={setErrorMessage}
+                        fetchData={fetchData}
+                        setShowUserList={setShowUserList} // Truyền để khôi phục danh sách User
+                    />
+                )}
+                {showEventForm && (
+                    <EventForm
+                        show={showEventForm}
+                        setShow={setShowEventForm}
+                        events={events}
+                        setEvents={setEvents}
+                        selectedEvent={selectedEvent}
+                        setSelectedEvent={setSelectedEvent}
+                        errorMessage={errorMessage}
+                        setErrorMessage={setErrorMessage}
+                        fetchData={fetchData}
+                        setShowEventList={setShowEventList} // Truyền để khôi phục danh sách Event
+                    />
+                )}
             </div>
         </div>
     );

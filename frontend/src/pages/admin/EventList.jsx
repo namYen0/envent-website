@@ -39,7 +39,8 @@ const EventList = ({ events, setEvents, setShowEventList, setShowEventForm, setS
                 initial="hidden"
                 animate="visible"
                 exit={{ opacity: 0 }}
-                className="fixed inset-0 flex justify-center items-center bg-black bg-opacity-50 z-50"
+                className="fixed inset-0 flex justify-center items-center bg-black bg-opacity-50"
+                style={{ zIndex: 69 }}
             >
                 <div className="bg-white w-full md:w-4/5 max-h-[80vh] rounded-lg shadow-2xl p-6 overflow-y-auto">
                     <div className="flex justify-between items-center mb-6">
